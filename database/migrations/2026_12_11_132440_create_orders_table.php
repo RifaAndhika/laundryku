@@ -11,36 +11,40 @@ return new class extends Migration
      */
     public function up(): void
     {
-            Schema::create('orders', function (Blueprint $table) {
-            $table->id();
-            $table->string('code')->unique();
+        Schema::create('orders', function (Blueprint $table) {
+        $table->id();
 
-            $table->foreignId('customer_id')
-                ->constrained()
-                ->cascadeOnDelete();
+        $table->string('code')->unique();
 
-            $table->foreignId('user_id')
-                ->constrained()
-                ->cascadeOnDelete();
+        $table->foreignId('customer_id')
+            ->constrained()
+            ->cascadeOnDelete();
 
-            $table->decimal('weight', 8, 2)->nullable();
-            $table->decimal('total_price', 12, 2);
 
-            $table->enum('status', [
-                'pending',
-                'washing',
-                'drying',
-                'ironing',
-                'ready_pickup',
-                'completed'
-            ]);
+        $table->foreignId('user_id')
+            ->constrained()
+            ->cascadeOnDelete();
 
-            $table->date('order_date');
-            $table->date('pickup_date')->nullable();
 
-            $table->text('notes')->nullable();
-            $table->timestamps();
-        });
+        $table->integer('total_price')->default(0);
+
+        $table->enum('current_status', [
+            'pending',
+            'washing',
+            'drying',
+            'ironing',
+            'ready_pickup',
+            'completed'
+        ])->default('pending');
+
+        $table->date('order_date')->index();
+
+        $table->date('pickup_date')->nullable();
+
+        $table->text('notes')->nullable();
+
+        $table->timestamps();
+    });
     }
 
     /**

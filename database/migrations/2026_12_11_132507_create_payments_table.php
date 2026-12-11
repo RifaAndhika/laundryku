@@ -16,9 +16,10 @@ return new class extends Migration
 
             $table->foreignId('order_id')
                 ->constrained()
-                ->cascadeOnDelete();
+                ->cascadeOnDelete()
+                ->index();
 
-            $table->decimal('amount', 12, 2);
+            $table->integer('amount');
 
             $table->enum('payment_method', [
                 'cash',
@@ -26,12 +27,9 @@ return new class extends Migration
                 'qris'
             ]);
 
-            $table->enum('status', [
-                'unpaid',
-                'paid'
-            ]);
+            $table->timestamp('paid_at');
 
-            $table->timestamp('paid_at')->nullable();
+            $table->text('notes')->nullable();
 
             $table->timestamps();
         });

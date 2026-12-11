@@ -12,12 +12,14 @@ return new class extends Migration
     public function up(): void
     {
        Schema::create('services', function (Blueprint $table) {
-        $table->id();
-        $table->string('name');
-        $table->decimal('price', 12, 2);
-        $table->string('unit')->default('kg');
-        $table->timestamps();
-    });
+            $table->id();
+
+            $table->string('name');
+            $table->integer('price');
+
+            $table->softDeletes();
+            $table->timestamps();
+            });
     }
 
     /**

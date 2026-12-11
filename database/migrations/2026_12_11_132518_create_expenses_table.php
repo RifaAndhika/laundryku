@@ -12,19 +12,22 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('expenses', function (Blueprint $table) {
-        $table->id();
+            $table->id();
 
-        $table->foreignId('user_id')
-            ->constrained()
-            ->cascadeOnDelete();
+            $table->foreignId('user_id')
+                ->constrained()
+                ->cascadeOnDelete();
 
-        $table->string('title');
-        $table->decimal('amount', 12, 2);
-        $table->text('description')->nullable();
-        $table->date('expense_date');
+            $table->string('title');
 
-        $table->timestamps();
-    });
+            $table->integer('amount');
+
+            $table->text('description')->nullable();
+
+            $table->date('expense_date');
+
+            $table->timestamps();
+        });
     }
 
     /**

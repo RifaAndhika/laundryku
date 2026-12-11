@@ -11,20 +11,24 @@ return new class extends Migration
      */
     public function up(): void
     {
-            Schema::create('order_details', function (Blueprint $table) {
+          Schema::create('order_details', function (Blueprint $table) {
             $table->id();
 
             $table->foreignId('order_id')
                 ->constrained()
                 ->cascadeOnDelete();
 
+
             $table->foreignId('service_id')
                 ->constrained()
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
 
-            $table->decimal('qty', 8, 2);
-            $table->decimal('price', 12, 2);
-            $table->decimal('subtotal', 12, 2);
+
+            $table->decimal('quantity', 8, 2);
+
+            $table->integer('unit_price');
+
+            $table->integer('subtotal');
 
             $table->timestamps();
         });

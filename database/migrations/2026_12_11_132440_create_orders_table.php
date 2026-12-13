@@ -39,9 +39,6 @@ return new class extends Migration
 
         $table->date('order_date')->index();
 
-        $table->date('pickup_date')->nullable();
-
-        $table->text('notes')->nullable();
 
         $table->timestamps();
     });

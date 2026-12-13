@@ -13,13 +13,12 @@ class Order extends Model
         'total_price',
         'current_status',
         'order_date',
-        'pickup_date',
-        'notes',
+
     ];
 
     public function customer()
     {
-        return $this->belongsTo(Custumer::class);
+        return $this->belongsTo(Customer::class);
     }
 
     public function user()

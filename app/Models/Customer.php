@@ -5,15 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Custumer extends Model
+class Customer extends Model
 {
     use SoftDeletes;
 
     protected $fillable = [
         'name',
-        'phone_number',
+        'phone',
         'address',
-        'email'
     ];
 
     public function orders()

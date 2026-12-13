@@ -52,7 +52,20 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
 
+    public function expenses()
+    {
+        return $this->hasMany(Expense::class);
+    }
+
+    public function statusHistories()
+    {
+        return $this->hasMany(OrderStatusHistory::class);
+    }
     /**
      * Get the user's initials
      */
@@ -64,5 +77,7 @@ class User extends Authenticatable implements MustVerifyEmail
             ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
             : $initials;
     }
+
+
 }
 

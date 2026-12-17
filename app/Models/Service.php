@@ -14,6 +14,13 @@ class Service extends Model
         'price',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'price' => 'integer',
+        ];
+    }
+
     public function orderDetails()
     {
         return $this->hasMany(OrderDetail::class);

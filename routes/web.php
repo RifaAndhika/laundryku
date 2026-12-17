@@ -5,6 +5,10 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\DashboardController;
+
 
 Route::view('/', 'welcome')->name('home');
 
@@ -54,4 +58,26 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('customers',
     CustomerController::class)
     ->except(['show']);
+
+    Route::resource('services', ServiceController::class)
+    ->except(['show']);
+
+    Route::resource('expenses', ExpenseController::class)
+    ->except(['show']);
+
+    // Route::get('/owner/dashboard', [
+    // DashboardController::class,
+    //     'index'
+    // ])->name('owner.dashboard');
+
 });
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::get('/laundry-owner-panel', [
+        DashboardController::class,
+        'index'
+    ])->name('owner.dashboard');
+
+});
+

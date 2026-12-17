@@ -17,10 +17,11 @@ class UserSeeder extends Seeder
         ]);
 
         User::create([
-            'name' => 'Kasir',
-            'email' => 'Kasir@gmail.com',
-            'password' => bcrypt('password'),
-            'role' => 'kasir',
-        ]);
+        'name' => 'Kasir',
+        'email' => 'kasir@gmail.com',
+        'email_verified_at' => now(),
+        'password' => 'password',
+        'role' => 'kasir',
+    ]);
     }
 }

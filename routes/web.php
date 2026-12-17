@@ -65,19 +65,12 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('expenses', ExpenseController::class)
     ->except(['show']);
 
-    // Route::get('/owner/dashboard', [
-    // DashboardController::class,
-    //     'index'
-    // ])->name('owner.dashboard');
-
-});
-
-Route::middleware(['auth'])->group(function () {
-
     Route::get('/laundry-owner-panel', [
-        DashboardController::class,
+    DashboardController::class,
         'index'
     ])->name('owner.dashboard');
 
 });
+
+
 

@@ -28,7 +28,7 @@ return new class extends Migration
 
         $table->integer('total_price')->default(0);
 
-        $table->enum('current_status', [
+        $table->enum('status', [
             'pending',
             'washing',
             'drying',

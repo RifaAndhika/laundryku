@@ -23,7 +23,7 @@ class ServiceSeeder extends Seeder
         ]);
         Service::create([
             'name' => 'Setrika Saja',
-            'price' => 5.000,
+            'price' => 5000,
         ]);
 
     }

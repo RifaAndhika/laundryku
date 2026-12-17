@@ -11,14 +11,15 @@ class Order extends Model
         'customer_id',
         'user_id',
         'total_price',
-        'current_status',
+        'status',
         'order_date',
 
     ];
 
     public function customer()
     {
-        return $this->belongsTo(Customer::class);
+        return $this->belongsTo(Customer::class)
+            ->withTrashed();
     }
 
     public function user()
@@ -40,4 +41,30 @@ class Order extends Model
     {
         return $this->hasMany(OrderStatusHistory::class);
     }
+
+    public function getPaidAmountAttribute(): int
+        {
+            return (int) $this->payments()->sum('amount');
+        }
+
+        public function getRemainingAmountAttribute(): int
+        {
+            return max(
+                0,
+                (int) $this->total_price - $this->paid_amount
+            );
+        }
+
+        public function getPaymentStatusAttribute(): string
+        {
+            if ($this->remaining_amount === 0) {
+                return 'paid';
+            }
+
+            if ($this->paid_amount > 0) {
+                return 'partial';
+            }
+
+            return 'unpaid';
+}
 }

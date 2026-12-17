@@ -2,6 +2,9 @@
 
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\CustomerController;
 
 Route::view('/', 'welcome')->name('home');
 
@@ -12,3 +15,43 @@ Route::prefix('{current_team}')
     });
 
 require __DIR__.'/settings.php';
+
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::get('/orders/create', [
+        OrderController::class,
+        'create'
+    ])->name('orders.create');
+
+    Route::post('/orders', [
+        OrderController::class,
+        'store'
+    ])->name('orders.store');
+
+    Route::get('/orders/{order}', [
+        OrderController::class,
+        'show'
+    ])->name('orders.show');
+
+
+    Route::patch('/orders/{order}/status', [
+        OrderController::class,
+        'updateStatus'
+    ])->name('orders.update-status');
+
+
+    Route::post('/orders/{order}/payments', [
+        PaymentController::class,
+        'store'
+    ])->name('orders.payments.store');
+
+    Route::get('/orders', [
+        OrderController::class,
+        'index'
+    ])->name('orders.index');
+
+    Route::resource('customers',
+    CustomerController::class)
+    ->except(['show']);
+});

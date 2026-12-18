@@ -2,13 +2,16 @@
 
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\DashboardController;
-
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\KasirDashboardController;
 
 Route::view('/', 'welcome')->name('home');
 
@@ -19,58 +22,146 @@ Route::prefix('{current_team}')
     });
 
 require __DIR__.'/settings.php';
+// Redirect pengguna berdasarkan role
+Route::middleware(['auth', 'verified'])
+    ->get('/login-redirect', function () {
+
+        $user = Auth::user();
+
+        if ($user->role === 'owner') {
+            return redirect()->route('owner.dashboard');
+        }
+
+        if ($user->role === 'kasir') {
+            return redirect()->route('kasir.dashboard');
+        }
+
+        abort(403, 'Role tidak dikenali.');
+
+    })->name('login.redirect');
+
+/*
+|--------------------------------------------------------------------------
+| AUTHENTICATED LAUNDRY ROUTES
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'verified'])->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | OWNER ONLY
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware('role:owner')->group(function () {
+
+        // Dashboard Owner
+        Route::get('/laundry-owner-panel', [
+            DashboardController::class,
+            'index'
+        ])->name('owner.dashboard');
+
+        // Service Management
+        // Route::resource(
+        //     'services',
+        //     ServiceController::class
+        // )->except(['show']);
+
+        // Expense Management
+        Route::resource(
+            'expenses',
+            ExpenseController::class
+        )->except(['show']);
+
+        // Financial Report
+        Route::get('/reports/finance', [
+            ReportController::class,
+            'index'
+        ])->name('reports.finance');
+
+    });
 
 
-Route::middleware(['auth'])->group(function () {
+    /*
+    |--------------------------------------------------------------------------
+    | KASIR ONLY
+    |--------------------------------------------------------------------------
+    */
 
-    Route::get('/orders/create', [
-        OrderController::class,
-        'create'
-    ])->name('orders.create');
+    Route::middleware('role:kasir')->group(function () {
 
-    Route::post('/orders', [
-        OrderController::class,
-        'store'
-    ])->name('orders.store');
+        // Dashboard Kasir
+        Route::get('/kasir-panel', [
+            KasirDashboardController::class,
+            'index'
+        ])->name('kasir.dashboard');
 
-    Route::get('/orders/{order}', [
-        OrderController::class,
-        'show'
-    ])->name('orders.show');
-
-
-    Route::patch('/orders/{order}/status', [
-        OrderController::class,
-        'updateStatus'
-    ])->name('orders.update-status');
+    });
 
 
-    Route::post('/orders/{order}/payments', [
-        PaymentController::class,
-        'store'
-    ])->name('orders.payments.store');
+    /*
+    |--------------------------------------------------------------------------
+    | OWNER & KASIR
+    |--------------------------------------------------------------------------
+    */
 
-    Route::get('/orders', [
-        OrderController::class,
-        'index'
-    ])->name('orders.index');
+    Route::middleware('role:owner,kasir')->group(function () {
 
-    Route::resource('customers',
-    CustomerController::class)
-    ->except(['show']);
+        // Customers
+        Route::resource(
+            'customers',
+            CustomerController::class
+        )->except(['show']);
 
-    Route::resource('services', ServiceController::class)
-    ->except(['show']);
+        // Orders
+        Route::get('/orders', [
+            OrderController::class,
+            'index'
+        ])->name('orders.index');
 
-    Route::resource('expenses', ExpenseController::class)
-    ->except(['show']);
+        Route::get('/orders/create', [
+            OrderController::class,
+            'create'
+        ])->name('orders.create');
 
-    Route::get('/laundry-owner-panel', [
-    DashboardController::class,
-        'index'
-    ])->name('owner.dashboard');
+        Route::post('/orders', [
+            OrderController::class,
+            'store'
+        ])->name('orders.store');
 
+        Route::get('/orders/{order}', [
+            OrderController::class,
+            'show'
+        ])->name('orders.show');
+
+        // Update Status
+        Route::patch('/orders/{order}/status', [
+            OrderController::class,
+            'updateStatus'
+        ])->name('orders.update-status');
+
+        // Payment
+        Route::post('/orders/{order}/payments', [
+            PaymentController::class,
+            'store'
+        ])->name('orders.payments.store');
+
+        // Download Invoice
+        Route::get('/orders/{order}/invoice', [
+            InvoiceController::class,
+            'download'
+        ])->name('orders.invoice');
+
+
+        Route::get('/ui-preview', function () {
+            return view('dashboard.preview');
+        })->middleware('role:owner')->name('ui.preview');
+
+            });
+
+     Route::resource('services', ServiceController::class)->except(['show', 'index']);
+      Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
 });
-
 
 

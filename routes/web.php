@@ -12,8 +12,10 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\KasirDashboardController;
+use App\Http\Controllers\BackupController;
+use App\Http\Controllers\LandingController;
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', [LandingController::class, 'index'])->name('home');
 
 Route::prefix('{current_team}')
     ->middleware(['auth', 'verified', EnsureTeamMembership::class])
@@ -162,6 +164,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
      Route::resource('services', ServiceController::class)->except(['show', 'index']);
       Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
+
+
+
+        Route::get('/reports/finance/pdf', [ReportController::class, 'pdf'])->name('reports.finance.pdf');
+
+      // Backup & Ekspor Data
+        Route::get('/backup', [BackupController::class, 'index'])
+            ->name('backup.index');
+
+        Route::get('/backup/export-all', [BackupController::class, 'exportAll'])
+            ->name('backup.export-all');
+
+        Route::get('/backup/export/{dataset}', [BackupController::class, 'export'])
+            ->where('dataset', 'customers|services|orders|order-details|payments|expenses')
+            ->name('backup.export');
 });
 
 

@@ -62,7 +62,67 @@
             <div class="bar-labels"><span>Periode</span></div>
         </div>
     </div>
+    @php
+    $statusLabels = [
+        'pending' => 'Menunggu',
+        'washing' => 'Dicuci',
+        'drying' => 'Dikeringkan',
+        'ironing' => 'Disetrika',
+        'ready_pickup' => 'Siap Diambil',
+        'completed' => 'Selesai',
+    ];
+@endphp
 
+<div class="stat-grid">
+    <div class="stat">
+        <div class="stat-top"><div class="stat-icon blue">▢</div><div class="stat-label">Total Order</div></div>
+        <div class="stat-value">{{ number_format($orderCount, 0, ',', '.') }}</div>
+        <div class="stat-note">Berdasarkan tanggal order</div>
+    </div>
+    <div class="stat">
+        <div class="stat-top"><div class="stat-icon">Rp</div><div class="stat-label">Nilai Order</div></div>
+        <div class="stat-value">{{ $rp($orderValue) }}</div>
+        <div class="stat-note green">Dibayar {{ $rp($orderPaid) }}</div>
+    </div>
+    <div class="stat">
+        <div class="stat-top"><div class="stat-icon red">!</div><div class="stat-label">Piutang Periode</div></div>
+        <div class="stat-value">{{ $rp($orderOutstanding) }}</div>
+        <div class="stat-note">Nilai order − pembayaran</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-head"><div><h2>Rekap Order per Status</h2></div></div>
+        <div class="table-wrap">
+            <table class="lk-table">
+                <thead><tr><th>Status</th><th class="num">Jumlah Order</th><th class="num">Nilai</th></tr></thead>
+                <tbody>
+                @foreach ($statusLabels as $key => $label)
+                    @php $row = $ordersByStatus->get($key); @endphp
+                    <tr>
+                        <td>@include('orders._status-badge', ['status' => $key])</td>
+                        <td class="num">{{ $row->total ?? 0 }}</td>
+                        <td class="num">{{ $rp($row->value ?? 0) }}</td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head"><div><h2>Layanan Terlaris</h2><p class="card-sub">Top 5 pada periode</p></div></div>
+        @forelse ($topServices as $service)
+            <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)">
+                <strong>{{ $service->name }}</strong>
+                <span class="muted">{{ $service->order_total }} order • {{ rtrim(rtrim(number_format($service->quantity_total, 2, ',', '.'), '0'), ',') }} unit</span>
+            </div>
+        @empty
+            <p class="muted">Belum ada order pada periode ini.</p>
+        @endforelse
+    </div>
+</div>
     <div class="card">
         <div class="card-head"><div><h2>Detail Pembayaran</h2></div></div>
         <div class="table-wrap">

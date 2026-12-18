@@ -20,6 +20,7 @@
         ['label' => 'Layanan', 'icon' => 'services', 'url' => route('services.index'), 'active' => request()->routeIs('services.*'), 'show' => true],
         ['label' => 'Pengeluaran', 'icon' => 'expenses', 'url' => route('expenses.index'), 'active' => request()->routeIs('expenses.*'), 'show' => $isOwner],
         ['label' => 'Laporan', 'icon' => 'reports', 'url' => route('reports.finance'), 'active' => request()->routeIs('reports.*'), 'show' => $isOwner],
+        ['label' => 'Backup & Ekspor', 'icon' => 'reports', 'url' => route('backup.index'), 'active' => request()->routeIs('backup.*'), 'show' => $isOwner],
     ];
 @endphp
 

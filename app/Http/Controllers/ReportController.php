@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Payment;
 use App\Models\Expense;
+use App\Models\Order;
+use App\Models\Payment;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
@@ -20,10 +22,7 @@ class ReportController extends Controller
 
         // Validasi filter
         $validated = $request->validate([
-            'start_date' => [
-                'nullable',
-                'date_format:Y-m-d',
-            ],
+            'start_date' => ['nullable', 'date_format:Y-m-d'],
             'end_date' => [
                 'nullable',
                 'date_format:Y-m-d',
@@ -54,23 +53,59 @@ class ReportController extends Controller
 
         // Query pengeluaran
         $expenseQuery = Expense::query()
-            ->whereBetween('expense_date', [
-                $startDate,
-                $endDate,
-            ]);
+            ->whereBetween('expense_date', [$startDate, $endDate]);
 
-        // Ringkasan
-        $totalIncome = (int) (clone $paymentQuery)
-            ->sum('amount');
+        // Query order pada periode (berdasarkan tanggal order)
+        $orderQuery = Order::query()
+            ->whereDate('order_date', '>=', $startDate)
+            ->whereDate('order_date', '<=', $endDate);
 
-        $totalExpenses = (int) (clone $expenseQuery)
-            ->sum('amount');
-
+        // Ringkasan keuangan
+        $totalIncome = (int) (clone $paymentQuery)->sum('amount');
+        $totalExpenses = (int) (clone $expenseQuery)->sum('amount');
         $balance = $totalIncome - $totalExpenses;
 
         $paymentCount = (clone $paymentQuery)->count();
-
         $expenseCount = (clone $expenseQuery)->count();
+
+        // Ringkasan order
+        $orderCount = (clone $orderQuery)->count();
+        $orderValue = (int) (clone $orderQuery)->sum('total_price');
+
+        // Sudah dibayar untuk order pada periode ini (tanpa melihat tanggal bayar)
+        $orderPaid = (int) Payment::whereIn(
+            'order_id',
+            (clone $orderQuery)->select('id')
+        )->sum('amount');
+
+        $orderOutstanding = max(0, $orderValue - $orderPaid);
+
+        // Order per status
+        $ordersByStatus = (clone $orderQuery)
+            ->select(
+                'status',
+                DB::raw('COUNT(*) as total'),
+                DB::raw('COALESCE(SUM(total_price), 0) as value')
+            )
+            ->groupBy('status')
+            ->get()
+            ->keyBy('status');
+
+        // Layanan terlaris pada periode
+        $topServices = DB::table('order_details')
+            ->join('orders', 'orders.id', '=', 'order_details.order_id')
+            ->join('services', 'services.id', '=', 'order_details.service_id')
+            ->whereDate('orders.order_date', '>=', $startDate)
+            ->whereDate('orders.order_date', '<=', $endDate)
+            ->select(
+                'services.name',
+                DB::raw('COUNT(DISTINCT orders.id) as order_total'),
+                DB::raw('SUM(order_details.quantity) as quantity_total')
+            )
+            ->groupBy('services.id', 'services.name')
+            ->orderByDesc('order_total')
+            ->limit(5)
+            ->get();
 
         // Detail pembayaran
         $payments = $paymentQuery
@@ -96,6 +131,12 @@ class ReportController extends Controller
             'balance',
             'paymentCount',
             'expenseCount',
+            'orderCount',
+            'orderValue',
+            'orderPaid',
+            'orderOutstanding',
+            'ordersByStatus',
+            'topServices',
             'payments',
             'expenses'
         ));

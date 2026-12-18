@@ -43,10 +43,13 @@
 {{-- ===================== NAVBAR ===================== --}}
 <header class="ln-nav">
     <div class="ln-wrap ln-nav-inner">
-        <a href="{{ route('home') }}" class="ln-logo">
-            <span class="ln-logo-mark"></span>
-            <span>LaundryKu</span>
-        </a>
+
+            <img
+                src="{{ asset('images/laundryku-logo.webp') }}"
+                alt="LaundryKu"
+                class="brand-logo"
+            >
+
 
         <nav class="ln-links" id="lnLinks">
             <a href="#layanan">Layanan</a>

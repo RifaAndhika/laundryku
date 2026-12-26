@@ -62,30 +62,107 @@ class BackupController extends Controller
     }
 
     // Unduh semua dataset dalam satu ZIP (arsip)
-    public function exportAll()
-    {
-        $this->authorizeOwner();
+   public function exportAll()
+{
+    $this->authorizeOwner();
 
-        abort_unless(class_exists(ZipArchive::class), 500, 'Ekstensi PHP zip belum aktif.');
+    abort_unless(
+        class_exists(\ZipArchive::class),
+        500,
+        'Ekstensi PHP ZIP belum aktif.'
+    );
 
-        $path = tempnam(sys_get_temp_dir(), 'laundryku-backup-');
-        $zip = new ZipArchive();
-        $zip->open($path, ZipArchive::OVERWRITE);
+    $path = tempnam(
+        sys_get_temp_dir(),
+        'laundryku-backup-'
+    );
 
-        foreach (array_keys(self::DATASETS) as $dataset) {
-            $buffer = fopen('php://temp', 'w+');
-            $this->writeCsv($buffer, $dataset, null, null);
-            rewind($buffer);
-            $zip->addFromString($dataset . '.csv', stream_get_contents($buffer));
-            fclose($buffer);
+    if ($path === false) {
+        abort(500, 'Gagal membuat file sementara.');
+    }
+
+    $zip = new \ZipArchive();
+
+    try {
+        $result = $zip->open(
+            $path,
+            \ZipArchive::OVERWRITE
+        );
+
+        if ($result !== true) {
+            throw new \RuntimeException(
+                'Gagal membuka ZIP. Kode: ' . $result
+            );
         }
 
-        $zip->close();
+        foreach (array_keys(self::DATASETS) as $dataset) {
+
+            $buffer = fopen('php://temp', 'w+');
+
+            if ($buffer === false) {
+                throw new \RuntimeException(
+                    'Gagal membuat buffer CSV.'
+                );
+            }
+
+            try {
+                $this->writeCsv(
+                    $buffer,
+                    $dataset,
+                    null,
+                    null
+                );
+
+                rewind($buffer);
+
+                $contents = stream_get_contents($buffer);
+
+                if ($contents === false) {
+                    throw new \RuntimeException(
+                        'Gagal membaca CSV: ' . $dataset
+                    );
+                }
+
+                if (!$zip->addFromString(
+                    $dataset . '.csv',
+                    $contents
+                )) {
+                    throw new \RuntimeException(
+                        'Gagal menambahkan CSV: ' . $dataset
+                    );
+                }
+
+            } finally {
+                fclose($buffer);
+            }
+        }
+
+        if (!$zip->close()) {
+            throw new \RuntimeException(
+                'Gagal menyimpan file ZIP.'
+            );
+        }
 
         return response()
-            ->download($path, 'laundryku-backup-' . now()->format('Ymd-His') . '.zip')
+            ->download(
+                $path,
+                'laundryku-backup-' .
+                now()->format('Ymd-His') .
+                '.zip'
+            )
             ->deleteFileAfterSend(true);
+
+    } catch (\Throwable $e) {
+
+        if (file_exists($path)) {
+            @unlink($path);
+        }
+
+        report($e);
+
+        throw $e;
     }
+}
 
     /*
     |--------------------------------------------------------------------------
